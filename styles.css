@@ -28,8 +28,9 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --measure: 36rem;
 }
+/* Tema escuro: segue o sistema, a menos que a pessoa escolha no botão do cabeçalho (data-theme no <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #0a0c0e;
     --panel: #121519;
@@ -48,6 +49,25 @@
     --frame: #2a2f35;
     --shadow-device: 0 2.5rem 4rem -1.75rem rgb(0 0 0 / 0.8), 0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.5);
   }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0c0e;
+  --panel: #121519;
+  --panel-2: #171a1f;
+  --line: #262a30;
+  --ink: #eef2f8;
+  --ink-2: #a7abb1;
+  --ink-3: #80868f;
+  --green: #51d2a2;
+  --green-ink: #07130e;
+  --green-text: #66dfaf;
+  --green-soft: #10231c;
+  --red-text: #f1b2ac;
+  --orange-text: #f1b58d;
+  --blue-text: #a7c7f1;
+  --frame: #2a2f35;
+  --shadow-device: 0 2.5rem 4rem -1.75rem rgb(0 0 0 / 0.8), 0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.5);
 }
 
 * { box-sizing: border-box; }
@@ -82,7 +102,9 @@ p, dd, li { text-wrap: pretty; }
   font-weight: 600; font-size: 0.95rem; text-decoration: none; white-space: nowrap;
   transition: transform 0.2s var(--ease), background-color 0.2s ease, box-shadow 0.2s ease;
 }
-.pill:active { transform: scale(0.97); }
+.pill:active { transform: scale(0.97); transition-duration: 0.1s; }
+.more:active { opacity: 0.6; }
+.more { transition: opacity 0.1s ease; }
 .pill-ink { background: var(--ink); color: var(--bg); }
 @media (hover: hover) {
   .pill-ink:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
@@ -93,19 +115,31 @@ p, dd, li { text-wrap: pretty; }
 .more::after { content: ''; width: 0.45rem; height: 0.45rem; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.2s var(--ease); }
 @media (hover: hover) and (pointer: fine) { .more:hover::after { transform: translateX(3px) rotate(45deg); } }
 
+/* Botão de tema: sol no escuro (vai para o claro), lua no claro (vai para o escuro). */
+.theme { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease; }
+.theme:hover { color: var(--ink); background: var(--panel-2); }
+.theme:active { transform: scale(0.92); }
+.theme:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.theme svg { width: 1.2rem; height: 1.2rem; }
+.theme .sun { display: none; }
+.is-dark .theme .sun { display: block; }
+.is-dark .theme .moon { display: none; }
+
 /* Cabeçalho */
 .top {
   position: sticky; top: 0; z-index: 10;
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(16px);
   backdrop-filter: saturate(180%) blur(16px);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
 }
+.top.is-scrolled { border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent); }
 .top .wrap { display: flex; align-items: center; gap: 2rem; min-height: 4rem; }
 .brand { display: flex; align-items: center; gap: 0.6rem; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 1.08rem; letter-spacing: -0.01em; margin-right: auto; }
 .brand img { width: 2rem; height: 2rem; border-radius: 0.5rem; }
 .brand span { color: var(--green-text); }
-.top nav { display: flex; gap: 1.75rem; font-size: 0.92rem; }
+.top nav { display: flex; gap: 1.75rem; font-size: 0.92rem; letter-spacing: 0.005em; }
 .top nav a { color: var(--ink-2); text-decoration: none; }
 .top nav a:hover { color: var(--ink); }
 .top nav a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1.5px; text-underline-offset: 0.5em; }
@@ -233,7 +267,7 @@ section .lead { margin: 0 0 clamp(2.5rem, 5vw, 4rem); color: var(--ink-2); max-w
 .disclaimer { margin: 3rem 0 0; color: var(--ink-2); font-size: 0.92rem; max-width: 34rem; }
 
 /* Rodapé */
-footer { padding-block: 2.5rem 3rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.92rem; }
+footer { padding-block: 2.5rem 3rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.92rem; letter-spacing: 0.005em; }
 footer .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: start; }
 footer nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 footer a { color: var(--ink-2); }
@@ -265,8 +299,13 @@ footer p { margin: 0 0 0.35rem; }
 /* Celular */
 @media (max-width: 48rem) {
   .wrap { width: min(76rem, 100% - 2.5rem); }
-  .top nav { display: none; }
-  .top .wrap { gap: 1rem; }
+  .story-grid > .clock { top: 6.9rem; }
+  .top .pill { padding: 0 0.95rem; font-size: 0.9rem; }
+  .theme { width: 2.25rem; height: 2.25rem; }
+  .top .wrap { gap: 0 0.4rem; flex-wrap: wrap; min-height: 3.5rem; padding-top: 0.25rem; }
+  .top nav { order: 3; width: 100%; gap: 1.4rem; font-size: 0.88rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.6rem; white-space: nowrap; }
+  .top nav::-webkit-scrollbar { display: none; }
+  html { scroll-padding-top: 7rem; }
   .hero-body { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
   .hero-phones { height: 25rem; }
   .hero-phones .device { width: 13rem; }
@@ -297,9 +336,98 @@ footer p { margin: 0 0 0.35rem; }
   .pill { padding: 0 0.9rem; }
 }
 
+/* Relógio da parada (criado pelo main.js): o tempo da linha do tempo, o ciclo de 2 minutos e o evento atual. */
+.clock {
+  --k: var(--ink-2);
+  font-size: 0.85rem; color: var(--ink-2);
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+  border: 1px solid var(--line); border-radius: 16px; padding: 0.8rem 1rem 0.95rem;
+  box-shadow: 0 1rem 2rem -1.25rem rgb(22 34 48 / 0.35);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.clock[data-kind="rhythm"] { --k: var(--blue-text); }
+.clock[data-kind="shock"] { --k: var(--red-text); }
+.clock[data-kind="drug"] { --k: var(--orange-text); }
+.clock[data-kind="end"] { --k: var(--green-text); }
+.clock:not([data-kind=""]) { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
+.clock-head { letter-spacing: 0.01em; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem; white-space: nowrap; }
+.clock-event { color: var(--k); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.clock-time { font-size: 2.6rem; line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); margin: 0.15rem 0 0.6rem; transition: color 0.3s ease; }
+.clock:not([data-kind=""]) .clock-time { color: var(--k); }
+.clock-track { position: relative; height: 4px; border-radius: 4px; background: var(--panel-2); }
+.clock-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--green); transform: scaleX(0); transform-origin: left; }
+.clock-mark { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--panel); border: 2px solid var(--ink-3); transform: scale(0.6); opacity: 0.5; transition: transform 0.35s var(--ease), opacity 0.35s ease, background-color 0.35s ease; }
+.clock-mark.shock { border-color: var(--red-text); }
+.clock-mark.drug { border-color: var(--orange-text); }
+.clock-mark.is-on { transform: none; opacity: 1; }
+.clock-mark.is-out { opacity: 0; }
+.clock-mark.shock.is-on { background: var(--red-text); }
+.clock-mark.drug.is-on { background: var(--orange-text); }
+/* Computador: sobre o celular fixo, que já acompanha a rolagem. */
+#shots .clock { position: absolute; left: -1.5rem; right: -1.5rem; bottom: calc(100% + 1rem); z-index: 3; }
+/* Celular: preso logo abaixo do cabeçalho enquanto a linha do tempo passa. */
+.story-grid > .clock { position: sticky; top: 4.75rem; z-index: 5; margin-bottom: 0.5rem; }
+.story-grid > .clock .clock-time { font-size: 2rem; margin-bottom: 0.45rem; }
+@media (min-width: 48.01rem) {
+  .story-device .device { top: max(10rem, calc(50vh - 14rem)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Ao acender um evento, o relógio dá um pulso na cor dele. */
+  .clock.flash { animation: flash 0.7s var(--ease); }
+  .clock.flash .clock-time { animation: tick 0.45s var(--ease); }
+
+  /* Linha do tempo: a borda do momento atual se enche na cor dele. */
+  .js .moments li { position: relative; }
+  .js .moments li::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--ink-3); transform: scaleX(0); transform-origin: left; transition: transform 0.9s var(--ease); }
+  .js .moments .rhythm::before { background: var(--blue-text); }
+  .js .moments .shock::before { background: var(--red-text); }
+  .js .moments .drug::before { background: var(--orange-text); }
+  .js .moments .end::before { background: var(--green-text); }
+  .js .moments li.is-on::before { transform: none; }
+
+  /* Listas lidas em sequência: cada item sai de uma máscara, um depois do outro. */
+  .seq > li { clip-path: inset(0 100% 0 0); opacity: 0; transition: clip-path 0.7s var(--ease), opacity 0.4s ease; transition-delay: calc(var(--i, 0) * 140ms); }
+  .seq.is-in > li { clip-path: inset(0 -1rem 0 0); opacity: 1; }
+  .steps.seq > li::before { transform: scale(0.3); transition: transform 0.5s var(--ease) calc(var(--i, 0) * 140ms + 200ms); }
+  .steps.seq.is-in > li::before { transform: none; }
+
+  /* Botões verdes de abertura e fecho: três batidas a 110 por minuto, como o metrônomo, depois param. */
+  .js .hero .pill-green, .js .close .pill-green { position: relative; isolation: isolate; }
+  .js .hero .pill-green::after, .js .close .pill-green::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--green); z-index: -1; opacity: 0; }
+  .js .hero .pill-green::after { animation: beat 0.545s ease-out 1.1s 3; }
+  .js .close .pill-green.beat::after { animation: beat 0.545s ease-out 0.3s 3; }
+}
+@keyframes tick { from { opacity: 0.35; transform: translateY(0.25em); } to { opacity: 1; transform: none; } }
+@keyframes beat { 0% { opacity: 0.45; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3, 1.55); } }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--k) 45%, transparent), 0 1rem 2rem -1.25rem rgb(22 34 48 / 0.35); } 100% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--k) 0%, transparent), 0 1rem 2rem -1.25rem rgb(22 34 48 / 0.35); } }
+
 /* Movimento reduzido: ficam as trocas de cor e de opacidade; saem os deslocamentos e as escalas. */
 @media (prefers-reduced-motion: reduce) {
+  .seq > li { opacity: 0; transition: opacity 0.25s ease; }
+  .seq.is-in > li { opacity: 1; }
   .pill, .device-peek, .more::after { transition-property: background-color, box-shadow; }
   .pill:active, .store:active, .js .shot, .stage:hover .device-peek { transform: none; }
   .more:hover::after { transform: rotate(45deg); }
+}
+
+/* Menos transparência: superfícies translúcidas ficam sólidas. */
+@media (prefers-reduced-transparency: reduce) {
+  .top, .clock { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Mais contraste: fundos sólidos e bordas definidas. */
+@media (prefers-contrast: more) {
+  .top, .clock { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--ink-2); }
+  .top { border-bottom-color: var(--ink-2); }
+  .moments li, .qa div, .also div { border-color: var(--ink-3); }
+}
+
+/* Celulares bem estreitos (320 px): cabeçalho numa linha só. */
+@media (max-width: 21rem) {
+  .brand { font-size: 0.95rem; gap: 0.4rem; }
+  .brand img { width: 1.75rem; height: 1.75rem; }
+  .top .pill { padding: 0 0.7rem; font-size: 0.84rem; }
+  .theme { width: 2rem; height: 2rem; }
+  .top .wrap { gap: 0 0.2rem; }
 }
