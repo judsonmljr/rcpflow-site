@@ -7,5 +7,4 @@ Publicado no GitHub Pages; o domínio próprio entra no arquivo `CNAME`.
 - Contato: contato@rcpflow.com.br
 - Domínio: rcpflow.com.br (arquivo `CNAME`)
 
-As capturas em `img/` são do próprio app (tema claro e escuro). O guia em PDF é gerado por
-`docs/tutorial-instalacao/gerar_pdf.py`.
+As capturas em `img/` são do próprio app (tema claro e escuro).
