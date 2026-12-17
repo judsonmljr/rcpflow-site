@@ -1,6 +1,16 @@
 // Script do site (arquivo próprio para a política de segurança proibir scripts embutidos na página).
 document.documentElement.classList.add('js');
 
+// Quem toca no link do Instagram ou do Facebook (anúncio ou perfil) já quer baixar: no celular, vai
+// direto para /baixar.html, que abre a loja certa. O anúncio turbinado não deixa trocar o link.
+(function () {
+  var ua = navigator.userAgent || '';
+  var noApp = /Instagram|FBAN|FBAV|FB_IAB/.test(ua);
+  var celular = /android|iPhone|iPad|iPod/i.test(ua);
+  var inicio = location.pathname === '/' || location.pathname === '/index.html';
+  if (noApp && celular && inicio && /[?&]fbclid=/.test(location.search)) location.replace('/baixar.html');
+})();
+
 // Tema claro ou escuro: segue o sistema até a pessoa escolher no botão; a escolha fica guardada neste aparelho.
 var tema = (function () {
   var root = document.documentElement;
