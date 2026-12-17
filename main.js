@@ -36,6 +36,23 @@ var tema = (function () {
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
+
+  // No Android, os botões do Google Play abrem o app da Play Store (market://) em vez da página web
+  // da loja, que é o que o navegador do Instagram mostra com o link https. Se nada abrir, segue o https.
+  (function () {
+    if (!/android/i.test(navigator.userAgent || '')) return;
+    var origem = 'referrer=' + encodeURIComponent('utm_source=site&utm_medium=inicio');
+    document.querySelectorAll('a[href^="https://play.google.com/store/apps/details"]').forEach(function (a) {
+      a.href = a.href + '&' + origem;
+      a.addEventListener('click', function (e) {
+        var https = a.href;
+        var id = new URL(https).searchParams.get('id');
+        e.preventDefault();
+        location.href = 'market://details?id=' + id + '&' + origem;
+        setTimeout(function () { if (!document.hidden) location.href = https; }, 1500);
+      });
+    });
+  })();
   // Botão do tema no cabeçalho, ao lado do botão principal.
   (function () {
     document.querySelectorAll('source[media="(prefers-color-scheme: dark)"]').forEach(function (s) { s.setAttribute('data-dark', ''); });
